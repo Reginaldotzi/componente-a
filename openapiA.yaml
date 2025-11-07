@@ -1,0 +1,572 @@
+---
+openapi: 3.0.1
+info:
+  title: API de Gestion de Clientes y Pedidos - Componente A
+  description: API REST para la gestion de clientes y pedidos en el sistema de logistica.
+    Este componente utiliza MariaDB como base de datos y consume utilidades del Componente
+    C compartido.
+  contact:
+    name: Reginaldo
+    email: reginaldo@universidad.edu
+  license:
+    name: MIT License
+    url: https://opensource.org/licenses/MIT
+  version: 1.0.0
+servers:
+- url: http://localhost:8081
+  description: Servidor local - Componente A
+tags:
+- name: Pedidos
+  description: API para la gestion de pedidos
+- name: Clientes
+  description: API para la gestion de clientes
+paths:
+  "/api/clientes/{id}":
+    get:
+      tags:
+      - Clientes
+      summary: Obtener cliente por ID
+      description: Obtiene la informacion de un cliente por su ID
+      operationId: obtenerClientePorId
+      parameters:
+      - name: id
+        in: path
+        description: ID del cliente
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Cliente encontrado
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ClienteDTO"
+        '404':
+          description: Cliente no encontrado
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ClienteDTO"
+    put:
+      tags:
+      - Clientes
+      summary: Actualizar cliente
+      description: Actualiza la informacion de un cliente existente
+      operationId: actualizarCliente
+      parameters:
+      - name: id
+        in: path
+        description: ID del cliente
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ClienteDTO"
+        required: true
+      responses:
+        '200':
+          description: Cliente actualizado exitosamente
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ClienteDTO"
+        '400':
+          description: Datos invalidos
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ClienteDTO"
+        '404':
+          description: Cliente no encontrado
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ClienteDTO"
+    delete:
+      tags:
+      - Clientes
+      summary: Eliminar cliente
+      description: Elimina permanentemente un cliente del sistema
+      operationId: eliminarCliente
+      parameters:
+      - name: id
+        in: path
+        description: ID del cliente
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '204':
+          description: Cliente eliminado exitosamente
+        '404':
+          description: Cliente no encontrado
+  "/api/pedidos":
+    get:
+      tags:
+      - Pedidos
+      summary: Listar todos los pedidos
+      description: Obtiene una lista de todos los pedidos
+      operationId: listarPedidos
+      responses:
+        '200':
+          description: Lista de pedidos obtenida exitosamente
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/PedidoDTO"
+    post:
+      tags:
+      - Pedidos
+      summary: Crear un nuevo pedido
+      description: Crea un nuevo pedido asociado a un cliente
+      operationId: crearPedido
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/PedidoCreateDTO"
+        required: true
+      responses:
+        '201':
+          description: Pedido creado exitosamente
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/PedidoDTO"
+        '400':
+          description: Datos invalidos
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/PedidoDTO"
+        '404':
+          description: Cliente no encontrado
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/PedidoDTO"
+  "/api/clientes":
+    get:
+      tags:
+      - Clientes
+      summary: Listar todos los clientes
+      description: Obtiene una lista de todos los clientes
+      operationId: listarClientes
+      responses:
+        '200':
+          description: Lista de clientes obtenida exitosamente
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ClienteDTO"
+    post:
+      tags:
+      - Clientes
+      summary: Crear un nuevo cliente
+      description: Crea un nuevo cliente en el sistema
+      operationId: crearCliente
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ClienteDTO"
+        required: true
+      responses:
+        '201':
+          description: Cliente creado exitosamente
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ClienteDTO"
+        '400':
+          description: Datos invalidos
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ClienteDTO"
+        '409':
+          description: El email ya existe
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ClienteDTO"
+  "/api/pedidos/{id}/estado":
+    patch:
+      tags:
+      - Pedidos
+      summary: Actualizar estado del pedido
+      description: Cambia el estado de un pedido
+      operationId: actualizarEstado
+      parameters:
+      - name: id
+        in: path
+        description: ID del pedido
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: estado
+        in: query
+        description: Nuevo estado
+        required: true
+        schema:
+          type: string
+          enum:
+          - PENDIENTE
+          - EN_PROCESO
+          - COMPLETADO
+          - CANCELADO
+      responses:
+        '200':
+          description: Estado actualizado exitosamente
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/PedidoDTO"
+        '404':
+          description: Pedido no encontrado
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/PedidoDTO"
+  "/api/pedidos/{id}/cancelar":
+    patch:
+      tags:
+      - Pedidos
+      summary: Cancelar pedido
+      description: Marca un pedido como cancelado
+      operationId: cancelarPedido
+      parameters:
+      - name: id
+        in: path
+        description: ID del pedido
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Pedido cancelado exitosamente
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/PedidoDTO"
+        '400':
+          description: No se puede cancelar un pedido completado
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/PedidoDTO"
+        '404':
+          description: Pedido no encontrado
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/PedidoDTO"
+  "/api/clientes/{id}/desactivar":
+    patch:
+      tags:
+      - Clientes
+      summary: Desactivar cliente
+      description: Marca un cliente como inactivo
+      operationId: desactivarCliente
+      parameters:
+      - name: id
+        in: path
+        description: ID del cliente
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '204':
+          description: Cliente desactivado exitosamente
+        '404':
+          description: Cliente no encontrado
+  "/api/pedidos/{id}":
+    get:
+      tags:
+      - Pedidos
+      summary: Obtener pedido por ID
+      description: Obtiene la informacion de un pedido por su ID
+      operationId: obtenerPedidoPorId
+      parameters:
+      - name: id
+        in: path
+        description: ID del pedido
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Pedido encontrado
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/PedidoDTO"
+        '404':
+          description: Pedido no encontrado
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/PedidoDTO"
+    delete:
+      tags:
+      - Pedidos
+      summary: Eliminar pedido
+      description: Elimina permanentemente un pedido del sistema
+      operationId: eliminarPedido
+      parameters:
+      - name: id
+        in: path
+        description: ID del pedido
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '204':
+          description: Pedido eliminado exitosamente
+        '404':
+          description: Pedido no encontrado
+  "/api/pedidos/estado/{estado}":
+    get:
+      tags:
+      - Pedidos
+      summary: Listar pedidos por estado
+      description: Obtiene todos los pedidos con un estado especifico
+      operationId: listarPedidosPorEstado
+      parameters:
+      - name: estado
+        in: path
+        description: Estado del pedido (PENDIENTE, EN_PROCESO, COMPLETADO, CANCELADO)
+        required: true
+        schema:
+          type: string
+          enum:
+          - PENDIENTE
+          - EN_PROCESO
+          - COMPLETADO
+          - CANCELADO
+      responses:
+        '200':
+          description: Lista de pedidos filtrada por estado
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/PedidoDTO"
+  "/api/pedidos/codigo/{codigo}":
+    get:
+      tags:
+      - Pedidos
+      summary: Obtener pedido por codigo
+      description: Obtiene la informacion de un pedido por su codigo unico
+      operationId: obtenerPedidoPorCodigo
+      parameters:
+      - name: codigo
+        in: path
+        description: Codigo del pedido
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Pedido encontrado
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/PedidoDTO"
+        '404':
+          description: Pedido no encontrado
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/PedidoDTO"
+  "/api/pedidos/cliente/{clienteId}":
+    get:
+      tags:
+      - Pedidos
+      summary: Listar pedidos por cliente
+      description: Obtiene todos los pedidos de un cliente especifico
+      operationId: listarPedidosPorCliente
+      parameters:
+      - name: clienteId
+        in: path
+        description: ID del cliente
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Lista de pedidos del cliente
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/PedidoDTO"
+  "/api/clientes/codigo/{codigo}":
+    get:
+      tags:
+      - Clientes
+      summary: Obtener cliente por codigo
+      description: Obtiene la informacion de un cliente por su codigo unico
+      operationId: obtenerClientePorCodigo
+      parameters:
+      - name: codigo
+        in: path
+        description: Codigo del cliente
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Cliente encontrado
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ClienteDTO"
+        '404':
+          description: Cliente no encontrado
+          content:
+            "*/*":
+              schema:
+                "$ref": "#/components/schemas/ClienteDTO"
+  "/api/clientes/buscar":
+    get:
+      tags:
+      - Clientes
+      summary: Buscar clientes por nombre
+      description: Busca clientes cuyo nombre contenga el texto especificado
+      operationId: buscarClientesPorNombre
+      parameters:
+      - name: nombre
+        in: query
+        description: Texto a buscar en el nombre
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Busqueda completada
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ClienteDTO"
+  "/api/clientes/activos":
+    get:
+      tags:
+      - Clientes
+      summary: Listar clientes activos
+      description: Obtiene una lista de clientes activos
+      operationId: listarClientesActivos
+      responses:
+        '200':
+          description: Lista de clientes activos
+          content:
+            "*/*":
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ClienteDTO"
+components:
+  schemas:
+    ClienteDTO:
+      required:
+      - email
+      - nombre
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        codigo:
+          type: string
+        nombre:
+          maxLength: 100
+          minLength: 2
+          type: string
+        email:
+          type: string
+        telefono:
+          maxLength: 20
+          minLength: 0
+          type: string
+        direccion:
+          maxLength: 200
+          minLength: 0
+          type: string
+        activo:
+          type: boolean
+        fechaRegistro:
+          type: string
+          format: date-time
+    PedidoCreateDTO:
+      required:
+      - clienteId
+      - descripcion
+      - monto
+      type: object
+      properties:
+        clienteId:
+          type: integer
+          format: int64
+        descripcion:
+          type: string
+        monto:
+          type: number
+    PedidoDTO:
+      required:
+      - clienteId
+      - descripcion
+      - monto
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        codigo:
+          type: string
+        clienteId:
+          type: integer
+          format: int64
+        clienteNombre:
+          type: string
+        descripcion:
+          type: string
+        monto:
+          type: number
+        montoIva:
+          type: number
+        montoTotal:
+          type: number
+        estado:
+          type: string
+          enum:
+          - PENDIENTE
+          - EN_PROCESO
+          - COMPLETADO
+          - CANCELADO
+        fechaPedido:
+          type: string
+          format: date-time
+        fechaActualizacion:
+          type: string
+          format: date-time
